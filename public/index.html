@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      overflow-x: hidden;
+    }
+
+    /* Animated gradient background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 20% 50%, rgba(120, 80, 255, 0.08) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(0, 200, 255, 0.06) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 80%, rgba(255, 50, 150, 0.05) 0%, transparent 50%);
+      animation: bgShift 20s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes bgShift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-5%, -5%) rotate(3deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 60px 20px 40px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00c96a, #00c8ff, #ff3296);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientText 4s ease infinite;
+      letter-spacing: -0.5px;
+    }
+
+    @keyframes gradientText {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .header .date {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 8px;
+      font-weight: 300;
+    }
+
+    .header .motivation {
+      font-size: 0.95rem;
+      color: #888;
+      margin-top: 12px;
+      font-style: italic;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.5s forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* Stats bar */
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(124, 92, 255, 0.3);
+      background: rgba(124, 92, 255, 0.05);
+    }
+
+    .stat-number {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00c96a, #00c8ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 32px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00c96a, #00c8ff, #ff3296);
+      background-size: 200% 100%;
+      border-radius: 4px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: progressGlow 3s ease infinite;
+    }
+
+    @keyframes progressGlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Input area */
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-area input::placeholder {
+      color: #444;
+    }
+
+    .input-area input:focus {
+      border-color: rgba(124, 92, 255, 0.5);
+      background: rgba(124, 92, 255, 0.05);
+      box-shadow: 0 0 20px rgba(124, 92, 255, 0.1);
+    }
+
+    .input-area button {
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #00c96a, #5a3de8);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .input-area button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124, 92, 255, 0.35);
+    }
+
+    .input-area button:active {
+      transform: translateY(0);
+    }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      color: #555;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn.active {
+      background: rgba(124, 92, 255, 0.15);
+      border-color: rgba(124, 92, 255, 0.3);
+      color: #b4a0ff;
+    }
+
+    .filter-btn:hover:not(.active) {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #888;
+    }
+
+    /* Todo list */
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      transition: all 0.3s ease;
+      animation: slideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: default;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .todo-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .todo-item.completed {
+      opacity: 0.4;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: #555;
+    }
+
+    /* Custom checkbox */
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .checkbox:hover {
+      border-color: #00c96a;
+    }
+
+    .checkbox.checked {
+      background: linear-gradient(135deg, #00c96a, #00c8ff);
+      border-color: transparent;
+      animation: checkPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #ccc;
+      transition: all 0.3s ease;
+    }
+
+    .todo-time {
+      font-size: 0.7rem;
+      color: #333;
+      font-weight: 300;
+    }
+
+    .delete-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #333;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      opacity: 0;
+    }
+
+    .todo-item:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255, 50, 50, 0.15);
+      color: #ff4444;
+    }
+
+    /* Removing animation */
+    .todo-item.removing {
+      animation: slideOut 0.3s ease forwards;
+    }
+
+    @keyframes slideOut {
+      to {
+        opacity: 0;
+        transform: translateX(30px) scale(0.95);
+      }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #333;
+    }
+
+    .empty-state .emoji {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+      color: #444;
+    }
+
+    /* Celebration */
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confettiFall 1.5s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(400px) rotate(720deg) scale(0.3);
+      }
+    }
+
+    /* All done banner */
+    .all-done {
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.1), rgba(0, 200, 255, 0.05));
+      border: 1px solid rgba(124, 92, 255, 0.2);
+      border-radius: 16px;
+      margin-top: 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .all-done .emoji { font-size: 2rem; }
+    .all-done p {
+      color: #b4a0ff;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* Quote toast */
+    .quote-toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      max-width: 500px;
+      width: 90%;
+      padding: 24px 28px;
+      background: rgba(15, 15, 25, 0.95);
+      border: 1px solid rgba(124, 92, 255, 0.3);
+      border-radius: 18px;
+      backdrop-filter: blur(20px);
+      z-index: 2000;
+      opacity: 0;
+      animation: toastIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 20px 60px rgba(124, 92, 255, 0.2), 0 0 40px rgba(0, 200, 255, 0.05);
+    }
+
+    .quote-toast.hiding {
+      animation: toastOut 0.5s ease forwards;
+    }
+
+    @keyframes toastIn {
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+      }
+    }
+
+    .quote-text {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #e0e0e0;
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .quote-text::before {
+      content: '"';
+      font-size: 1.8rem;
+      color: #00c96a;
+      font-style: normal;
+      line-height: 0;
+      vertical-align: -0.3em;
+      margin-right: 4px;
+    }
+
+    .quote-text::after {
+      content: '"';
+      font-size: 1.8rem;
+      color: #00c96a;
+      font-style: normal;
+      line-height: 0;
+      vertical-align: -0.3em;
+      margin-left: 4px;
+    }
+
+    .quote-author {
+      font-size: 0.8rem;
+      color: #888;
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .quote-author::before {
+      content: '— ';
+      color: #00c8ff;
+    }
+
+    .quote-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #00c96a;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .header h1 { font-size: 1.8rem; }
+      .container { padding: 40px 16px 30px; }
+      .stats { gap: 8px; }
+      .stat-card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Daily Tasks</h1>
+      <div class="date" id="currentDate"></div>
+      <div class="motivation" id="motivation"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number" id="totalCount">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="doneCount">0</div>
+        <div class="stat-label">Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="remainCount">0</div>
+        <div class="stat-label">Remain</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>Progress</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="todoInput" placeholder="新しいタスクを追加... (Ctrl+Enter)" autofocus>
+      <button id="addBtn">+</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="completed">Done</button>
+    </div>
+
+    <ul class="todo-list" id="todoList"></ul>
+    <div id="allDone"></div>
+  </div>
+
+  <div class="celebration" id="celebration"></div>
+
+  <script>
+    let todos = [];
+    let currentFilter = 'all';
+
+    const motivations = [
+      "Today is a great day to get things done!",
+      "One step at a time. You've got this!",
+      "Small progress is still progress.",
+      "Focus on what matters most.",
+      "You're doing amazing. Keep going!",
+      "Every task completed is a victory.",
+      "Stay consistent, stay unstoppable.",
+      "Let's make today count!",
+    ];
+
+    // Init
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ja-JP', {
+      year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+    });
+    document.getElementById('motivation').textContent =
+      motivations[Math.floor(Math.random() * motivations.length)];
+
+    // API calls
+    async function fetchTodos() {
+      const res = await fetch('/api/todos');
+      todos = await res.json();
+      render();
+    }
+
+    async function addTodo(text) {
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const todo = await res.json();
+      todos.push(todo);
+      render();
+    }
+
+    async function toggleTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      const wasCompleted = todo.completed;
+      const res = await fetch(`/api/todos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: !todo.completed }),
+      });
+      const updated = await res.json();
+      const idx = todos.findIndex(t => t.id === id);
+      todos[idx] = updated;
+
+      if (!wasCompleted && updated.completed) {
+        spawnConfetti();
+        showQuote();
+      }
+
+      render();
+    }
+
+    async function deleteTodo(id) {
+      const el = document.querySelector(`[data-id="${id}"]`);
+      if (el) {
+        el.classList.add('removing');
+        await new Promise(r => setTimeout(r, 300));
+      }
+      await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+      todos = todos.filter(t => t.id !== id);
+      render();
+    }
+
+    // Render
+    function render() {
+      const list = document.getElementById('todoList');
+      const filtered = todos.filter(t => {
+        if (currentFilter === 'active') return !t.completed;
+        if (currentFilter === 'completed') return t.completed;
+        return true;
+      });
+
+      const total = todos.length;
+      const done = todos.filter(t => t.completed).length;
+      const remain = total - done;
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('remainCount').textContent = remain;
+      document.getElementById('progressPercent').textContent = percent + '%';
+      document.getElementById('progressFill').style.width = percent + '%';
+
+      // All done message
+      const allDoneEl = document.getElementById('allDone');
+      if (total > 0 && done === total) {
+        allDoneEl.innerHTML = `
+          <div class="all-done">
+            <div class="emoji">🎉</div>
+            <p>All tasks completed! You're amazing!</p>
+          </div>`;
+      } else {
+        allDoneEl.innerHTML = '';
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">${currentFilter === 'completed' ? '📋' : '✨'}</div>
+            <p>${currentFilter === 'completed' ? 'No completed tasks yet' :
+                 currentFilter === 'active' ? 'All tasks done! Relax!' :
+                 'Add your first task to get started'}</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(todo => {
+        const time = new Date(todo.createdAt).toLocaleTimeString('ja-JP', {
+          hour: '2-digit', minute: '2-digit'
+        });
+        return `
+          <li class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
+            <div class="checkbox ${todo.completed ? 'checked' : ''}"
+                 onclick="toggleTodo(${todo.id})"></div>
+            <span class="todo-text">${escapeHtml(todo.text)}</span>
+            <span class="todo-time">${time}</span>
+            <button class="delete-btn" onclick="deleteTodo(${todo.id})">×</button>
+          </li>`;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Quotes
+    const quotes = [
+      { text: "為せば成る、為さねば成らぬ何事も", author: "上杉鷹山" },
+      { text: "人生に失敗した人の多くは、諦めた時にどれほど成功に近づいていたかに気づかなかった人たちだ", author: "トーマス・エジソン" },
+      { text: "千里の道も一歩から", author: "老子" },
+      { text: "行動は全ての成功の基本的な鍵である", author: "パブロ・ピカソ" },
+      { text: "今日できることを明日に延ばすな", author: "ベンジャミン・フランクリン" },
+      { text: "困難の中にこそ、チャンスがある", author: "アルバート・アインシュタイン" },
+      { text: "自分自身を信じた瞬間、どう生きるかが見えてくる", author: "ゲーテ" },
+      { text: "小さなことを積み重ねることが、とんでもないところへ行くただひとつの道", author: "イチロー" },
+      { text: "夢を見ることができれば、それは実現できる", author: "ウォルト・ディズニー" },
+      { text: "努力した者が全て報われるとは限らない。しかし、成功した者は皆すべからく努力している", author: "ベートーヴェン" },
+      { text: "最も大切なことは、人生を楽しむこと。幸せを感じること、それが全てです", author: "オードリー・ヘプバーン" },
+      { text: "あなたがどれだけ進んだかではなく、まだ立ち上がれることが重要だ", author: "エイブラハム・リンカーン" },
+      { text: "情熱を持って生きろ。情熱なしに偉大なことは何も達成されなかった", author: "ヘーゲル" },
+      { text: "人を信じよ。しかし、その百倍も自らを信じよ", author: "手塚治虫" },
+      { text: "今日という日は、残りの人生の最初の日である", author: "チャールズ・ディードリッヒ" },
+      { text: "希望を持ち続けなさい。明日は今日よりも素晴らしい日になる", author: "マーティン・ルーサー・キング・Jr" },
+      { text: "世界を変える唯一の方法は、自分自身を変えることだ", author: "マハトマ・ガンジー" },
+      { text: "石の上にも三年", author: "日本のことわざ" },
+      { text: "人間は考える葦である。しかしそれは宇宙の中で最も崇高な存在だ", author: "パスカル" },
+      { text: "挑戦し続ける限り、失敗は一時的なものに過ぎない", author: "スティーブ・ジョブズ" },
+    ];
+    let lastQuoteIndex = -1;
+
+    function showQuote() {
+      // Remove existing toast if any
+      const existing = document.querySelector('.quote-toast');
+      if (existing) existing.remove();
+
+      // Pick a random quote (avoid repeats)
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * quotes.length);
+      } while (idx === lastQuoteIndex && quotes.length > 1);
+      lastQuoteIndex = idx;
+      const quote = quotes[idx];
+
+      const toast = document.createElement('div');
+      toast.className = 'quote-toast';
+      toast.innerHTML = `
+        <div class="quote-label">Task Complete!</div>
+        <div class="quote-text">${escapeHtml(quote.text)}</div>
+        <div class="quote-author">${escapeHtml(quote.author)}</div>
+      `;
+      document.body.appendChild(toast);
+
+      // Auto-dismiss after 4 seconds
+      setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => toast.remove(), 500);
+      }, 4000);
+    }
+
+    // Confetti
+    function spawnConfetti() {
+      const container = document.getElementById('celebration');
+      const colors = ['#00c96a', '#00c8ff', '#ff3296', '#ffcc00', '#00ff88'];
+      for (let i = 0; i < 30; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.top = Math.random() * 30 + '%';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = Math.random() * 0.3 + 's';
+        confetti.style.animationDuration = (1 + Math.random()) + 's';
+        container.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 2000);
+      }
+    }
+
+    // Events
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const input = document.getElementById('todoInput');
+      if (input.value.trim()) {
+        addTodo(input.value);
+        input.value = '';
+      }
+    });
+
+    document.getElementById('todoInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.value.trim()) {
+        addTodo(e.target.value);
+        e.target.value = '';
+      }
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Load
+    fetchTodos();
+  </script>
+</body>
+</html>
