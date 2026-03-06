@@ -88,6 +88,37 @@
       to { opacity: 1; }
     }
 
+    /* Sun info bar */
+    .sun-info {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .sun-item { white-space: nowrap; }
+
+    .sun-status {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(0, 201, 106, 0.1);
+      color: #00c96a;
+      font-weight: 500;
+    }
+
+    body.light .sun-info {
+      background: rgba(0, 0, 0, 0.03);
+      border-color: rgba(0, 0, 0, 0.06);
+    }
+
     /* Stats bar */
     .stats {
       display: flex;
@@ -669,6 +700,12 @@
       <div class="motivation" id="motivation"></div>
     </div>
 
+    <div class="sun-info" id="sunInfo">
+      <span class="sun-item">🌅 <span id="sunrise">--:--</span></span>
+      <span class="sun-status" id="sunStatus"></span>
+      <span class="sun-item">🌇 <span id="sunset">--:--</span></span>
+    </div>
+
     <div class="stats">
       <div class="stat-card">
         <div class="stat-number" id="totalCount">0</div>
@@ -944,18 +981,55 @@
 
     // Theme toggle
     const themeToggle = document.getElementById('themeToggle');
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    if (savedTheme === 'light') {
-      document.body.classList.add('light');
-      themeToggle.textContent = '☀️';
+    let manualOverride = false;
+
+    function setTheme(isLight) {
+      if (isLight) {
+        document.body.classList.add('light');
+        themeToggle.textContent = '☀️';
+      } else {
+        document.body.classList.remove('light');
+        themeToggle.textContent = '🌙';
+      }
     }
 
     themeToggle.addEventListener('click', () => {
+      manualOverride = true;
       document.body.classList.toggle('light');
       const isLight = document.body.classList.contains('light');
       themeToggle.textContent = isLight ? '☀️' : '🌙';
-      localStorage.setItem('theme', isLight ? 'light' : 'dark');
     });
+
+    // Sunrise/Sunset API (Tokyo)
+    async function fetchSunData() {
+      try {
+        const res = await fetch('https://api.sunrise-sunset.org/json?lat=35.6762&lng=139.6503&formatted=0');
+        const data = await res.json();
+        if (data.status === 'OK') {
+          const sunrise = new Date(data.results.sunrise);
+          const sunset = new Date(data.results.sunset);
+          const now = new Date();
+
+          // Display times
+          document.getElementById('sunrise').textContent = sunrise.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('sunset').textContent = sunset.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+
+          // Status
+          const isDaytime = now >= sunrise && now < sunset;
+          const statusEl = document.getElementById('sunStatus');
+          statusEl.textContent = isDaytime ? '☀️ 昼' : '🌙 夜';
+
+          // Auto theme (unless manually overridden)
+          if (!manualOverride) {
+            setTheme(isDaytime);
+          }
+        }
+      } catch (e) {
+        console.log('Sun data fetch failed:', e);
+      }
+    }
+
+    fetchSunData();
 
     // Load
     fetchTodos();
